@@ -1,0 +1,44 @@
+
+services:
+  php-apache:
+    build: ./php
+    container_name: hrms-php
+    ports:
+      - "8080:80"
+    volumes:
+      - ./src:/var/www/html
+      - ./sessions:/var/www/html/application/cache/sessions
+    depends_on:
+      - db
+    environment:
+      APACHE_RUN_USER: www-data
+      APACHE_RUN_GROUP: www-data
+    restart: always
+
+  db:
+    image: mysql:5.7
+    container_name: hrms-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: hrms
+      MYSQL_USER: hrmsuser
+      MYSQL_PASSWORD: hrmspass
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./mysql:/docker-entrypoint-initdb.d
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: hrms-phpmyadmin
+    restart: always
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+      MYSQL_ROOT_PASSWORD: root
+
+volumes:
+  db_data:
